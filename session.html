@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Session - Iron Myth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: #0F0F0F;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .session-header {
+            background: linear-gradient(135deg, rgba(58, 122, 254, 0.1), rgba(46, 204, 113, 0.1));
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .session-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/energy-background.png') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .session-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            border: 1px solid rgba(58, 122, 254, 0.1);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #E0E0E0;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0F0F0F;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3A7AFE;
+            background: #1A1A1A;
+        }
+        
+        .mood-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .mood-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mood-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .training-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .training-table th {
+            background: #1A1A1A;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            color: #B0B0B0;
+            border-bottom: 2px solid #333;
+        }
+        
+        .training-table td {
+            padding: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .training-table input {
+            width: 100%;
+            padding: 8px;
+            background: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .training-table input:focus {
+            outline: none;
+            border-color: #3A7AFE;
+            background: #1A1A1A;
+        }
+        
+        .section-header {
+            background: #1A1A1A;
+            padding: 16px;
+            border-left: 4px solid #3A7AFE;
+            margin: 24px 0 16px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(58, 122, 254, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #333;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        .add-row-btn {
+            background: rgba(58, 122, 254, 0.2);
+            border: 1px dashed #3A7AFE;
+            border-radius: 8px;
+            padding: 12px;
+            color: #3A7AFE;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 16px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .add-row-btn:hover {
+            background: rgba(58, 122, 254, 0.3);
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3A7AFE;
+        }
+        
+        .floating-save {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(58, 122, 254, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .floating-save:hover {
+            transform: scale(1.1);
+        }
+        
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 16px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: #1A1A1A;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            color: #3A7AFE;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .content-wrapper {
+            padding: 20px 16px 120px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 16px;
+            background: rgba(26, 26, 26, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(58, 122, 254, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <button class="back-btn" onclick="goBack()">
+            <span style="color: white; font-size: 18px;">←</span>
+        </button>
+        
+        <div class="session-header">
+            <div class="session-content">
+                <h1 class="text-2xl font-bold mb-2" id="session-title">Training Session</h1>
+                <p class="text-gray-300 mb-4" id="session-date"></p>
+                
+                <!-- Session Stats -->
+                <div class="session-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="total-exercises">0</div>
+                        <div class="stat-label">Exercises</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="total-sets">0</div>
+                        <div class="stat-label">Sets</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="session-duration">0</div>
+                        <div class="stat-label">Minutes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part 1: General Info -->
+        <div class="card p-4">
+            <h2 class="text-lg font-bold mb-4">Session Info</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Bodyweight (kg)</label>
+                <input type="number" class="form-input" id="bodyweight" placeholder="75.0" step="0.1">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Mood</label>
+                <input type="range" class="mood-slider" id="mood" min="1" max="10" value="7">
+                <div class="flex justify-between text-xs text-gray-400 mt-2">
+                    <span>Terrible</span>
+                    <span id="mood-value">7</span>
+                    <span>Amazing</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Sleep Quality (hours)</label>
+                <input type="number" class="form-input" id="sleep" placeholder="8" min="0" max="12" step="0.5">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-input" id="notes" rows="3" placeholder="How did today feel? Any observations..."></textarea>
+            </div>
+        </div>
+
+        <!-- Part 2: Training Table -->
+        
+        <!-- Warm-Up & Entry -->
+        <div class="section-header">
+            Warm-Up & Entry
+        </div>
+        
+        <div class="card p-0">
+            <table class="training-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Exercise</th>
+                        <th style="width: 15%;">Sets</th>
+                        <th style="width: 15%;">Reps</th>
+                        <th style="width: 15%;">Weight</th>
+                        <th style="width: 10%;">AMRAP</th>
+                        <th style="width: 10%;">Super</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="warmup-tbody">
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Shoulder rotations" value="Shoulder rotations"></td>
+                        <td><input type="text" placeholder="2" value="2"></td>
+                        <td><input type="text" placeholder="15" value="15"></td>
+                        <td><input type="text" placeholder="-" value="-"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Band pull-aparts" value="Band pull-aparts"></td>
+                        <td><input type="text" placeholder="3" value="3"></td>
+                        <td><input type="text" placeholder="20" value="20"></td>
+                        <td><input type="text" placeholder="-" value="-"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <button class="add-row-btn" onclick="addRow('warmup-tbody')">
+            + Add Warm-Up Exercise
+        </button>
+
+        <!-- Main Exercises -->
+        <div class="section-header">
+            Main Exercises
+        </div>
+        
+        <div class="card p-0">
+            <table class="training-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Exercise</th>
+                        <th style="width: 15%;">Sets</th>
+                        <th style="width: 15%;">Reps</th>
+                        <th style="width: 15%;">Weight</th>
+                        <th style="width: 10%;">AMRAP</th>
+                        <th style="width: 10%;">Super</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="main-tbody">
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Bench Press" value="Bench Press"></td>
+                        <td><input type="text" placeholder="4" value="4"></td>
+                        <td><input type="text" placeholder="8-10" value="8-10"></td>
+                        <td><input type="text" placeholder="80" value="80"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Overhead Press" value="Overhead Press"></td>
+                        <td><input type="text" placeholder="3" value="3"></td>
+                        <td><input type="text" placeholder="10-12" value="10-12"></td>
+                        <td><input type="text" placeholder="50" value="50"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Incline Dumbbell Press" value="Incline Dumbbell Press"></td>
+                        <td><input type="text" placeholder="3" value="3"></td>
+                        <td><input type="text" placeholder="12-15" value="12-15"></td>
+                        <td><input type="text" placeholder="25" value="25"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Dumbbell Flyes" value="Dumbbell Flyes"></td>
+                        <td><input type="text" placeholder="2" value="2"></td>
+                        <td><input type="text" placeholder="15-20" value="15-20"></td>
+                        <td><input type="text" placeholder="12" value="12"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <button class="add-row-btn" onclick="addRow('main-tbody')">
+            + Add Main Exercise
+        </button>
+
+        <!-- Exit / Health / Finisher -->
+        <div class="section-header">
+            Exit / Health / Finisher
+        </div>
+        
+        <div class="card p-0">
+            <table class="training-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Exercise</th>
+                        <th style="width: 15%;">Sets</th>
+                        <th style="width: 15%;">Reps</th>
+                        <th style="width: 15%;">Weight</th>
+                        <th style="width: 10%;">AMRAP</th>
+                        <th style="width: 10%;">Super</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="exit-tbody">
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Tricep Pushdowns" value="Tricep Pushdowns"></td>
+                        <td><input type="text" placeholder="3" value="3"></td>
+                        <td><input type="text" placeholder="12-15" value="12-15"></td>
+                        <td><input type="text" placeholder="25" value="25"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" placeholder="e.g., Face Pulls" value="Face Pulls"></td>
+                        <td><input type="text" placeholder="2" value="2"></td>
+                        <td><input type="text" placeholder="15-20" value="15-20"></td>
+                        <td><input type="text" placeholder="15" value="15"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td class="checkbox-wrapper"><input type="checkbox"></td>
+                        <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <button class="add-row-btn" onclick="addRow('exit-tbody')">
+            + Add Finisher Exercise
+        </button>
+
+        <!-- Action Buttons -->
+        <div style="margin-top: 32px;">
+            <button class="btn-primary" onclick="saveSession()">
+                Complete Session (+20 XP)
+            </button>
+            <button class="btn-secondary" onclick="saveDraft()">
+                Save Draft
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Save Button -->
+    <div class="floating-save" onclick="quickSave()" title="Quick Save">
+        <span style="color: white; font-size: 24px;">💾</span>
+    </div>
+
+    <script>
+        let sessionStartTime = new Date();
+        let sessionData = {
+            date: new Date().toISOString().split('T')[0],
+            exercises: [],
+            stats: {
+                totalExercises: 0,
+                totalSets: 0,
+                duration: 0
+            },
+            programId: null,
+            trainingBookId: null,
+            dayName: null
+        };
+        
+        let currentProgram = null;
+        let currentTrainingBook = null;
+
+        // Initialize session
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSession();
+            updateSessionStats();
+            setupMoodSlider();
+            loadDraft();
+            
+            // Auto-save every 30 seconds
+            setInterval(autoSave, 30000);
+        });
+        
+        function initializeSession() {
+            // Set session date
+            document.getElementById('session-date').textContent = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Load selected training book
+            const selectedBookId = localStorage.getItem('selectedTrainingBook');
+            if (selectedBookId) {
+                loadTrainingBook(selectedBookId);
+                localStorage.removeItem('selectedTrainingBook');
+            } else {
+                // Default session setup
+                document.getElementById('session-title').textContent = 'Training Session';
+            }
+        }
+        
+        function loadTrainingBook(bookId) {
+            const trainingBooks = JSON.parse(localStorage.getItem('ironMythTrainingBooks') || '{}');
+            const programs = JSON.parse(localStorage.getItem('ironMythPrograms') || '[]');
+            
+            currentTrainingBook = trainingBooks[bookId];
+            
+            if (currentTrainingBook) {
+                // Find the program
+                currentProgram = programs.find(p => p.id === currentTrainingBook.programId);
+                
+                if (currentProgram) {
+                    // Update session title and day name
+                    document.getElementById('session-title').textContent = `${currentTrainingBook.dayName} Session`;
+                    sessionData.programId = currentTrainingBook.programId;
+                    sessionData.trainingBookId = bookId;
+                    sessionData.dayName = currentTrainingBook.dayName;
+                    
+                    // Load exercises for this day
+                    const dayIndex = currentTrainingBook.dayIndex;
+                    const dayData = currentProgram.trainingDays[dayIndex];
+                    
+                    if (dayData) {
+                        populateSessionWithDay(dayData);
+                    }
+                }
+            }
+        }
+        
+        function populateSessionWithDay(dayData) {
+            // Clear existing exercises
+            document.getElementById('main-tbody').innerHTML = '';
+            
+            // Add exercises from the program
+            dayData.exercises.forEach((exercise, index) => {
+                addProgramExercise(exercise, index);
+            });
+            
+            updateSessionStats();
+        }
+        
+        function addProgramExercise(exercise, index) {
+            const tbody = document.getElementById('main-tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" value="${exercise.name}" placeholder="Exercise name"></td>
+                <td><input type="text" value="${exercise.sets}" placeholder="Sets"></td>
+                <td><input type="text" value="${exercise.reps}" placeholder="Reps"></td>
+                <td><input type="text" value="${exercise.weight || ''}" placeholder="Weight"></td>
+                <td class="checkbox-wrapper"><input type="checkbox"></td>
+                <td class="checkbox-wrapper"><input type="checkbox"></td>
+                <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function setupMoodSlider() {
+            const moodSlider = document.getElementById('mood');
+            const moodValue = document.getElementById('mood-value');
+            
+            moodSlider.addEventListener('input', function() {
+                moodValue.textContent = this.value;
+            });
+        }
+
+        function addRow(tbodyId) {
+            const tbody = document.getElementById(tbodyId);
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" placeholder="Exercise name"></td>
+                <td><input type="text" placeholder="Sets"></td>
+                <td><input type="text" placeholder="Reps"></td>
+                <td><input type="text" placeholder="Weight"></td>
+                <td class="checkbox-wrapper"><input type="checkbox"></td>
+                <td class="checkbox-wrapper"><input type="checkbox"></td>
+                <td><button onclick="removeRow(this)" style="color: #EF4444; background: none; border: none; cursor: pointer;">×</button></td>
+            `;
+            tbody.appendChild(newRow);
+            
+            // Animate new row
+            anime({
+                targets: newRow,
+                translateX: [-50, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            updateSessionStats();
+        }
+
+        function removeRow(button) {
+            const row = button.closest('tr');
+            anime({
+                targets: row,
+                translateX: [0, -50],
+                opacity: [1, 0],
+                duration: 300,
+                easing: 'easeOutQuart',
+                complete: () => {
+                    row.remove();
+                    updateSessionStats();
+                }
+            });
+        }
+
+        function updateSessionStats() {
+            const allTables = ['warmup-tbody', 'main-tbody', 'exit-tbody'];
+            let totalExercises = 0;
+            let totalSets = 0;
+            
+            allTables.forEach(tbodyId => {
+                const tbody = document.getElementById(tbodyId);
+                const rows = tbody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const exerciseInput = row.querySelector('input[type="text"]');
+                    const setsInput = row.querySelectorAll('input[type="text"]')[1];
+                    
+                    if (exerciseInput.value.trim() && setsInput.value.trim()) {
+                        totalExercises++;
+                        const sets = parseInt(setsInput.value) || 0;
+                        totalSets += sets;
+                    }
+                });
+            });
+            
+            // Update display
+            document.getElementById('total-exercises').textContent = totalExercises;
+            document.getElementById('total-sets').textContent = totalSets;
+            
+            // Calculate duration (estimate: 2 minutes per set + 1 minute per exercise)
+            const duration = Math.round((totalSets * 2 + totalExercises * 1));
+            document.getElementById('session-duration').textContent = duration;
+            
+            // Update session data
+            sessionData.stats = {
+                totalExercises,
+                totalSets,
+                duration
+            };
+        }
+
+        function collectSessionData() {
+            const allTables = [
+                { id: 'warmup-tbody', section: 'warmup' },
+                { id: 'main-tbody', section: 'main' },
+                { id: 'exit-tbody', section: 'exit' }
+            ];
+            
+            const exercises = [];
+            
+            allTables.forEach(table => {
+                const tbody = document.getElementById(table.id);
+                const rows = tbody.querySelectorAll('tr');
+                
+                rows.forEach(row => {
+                    const inputs = row.querySelectorAll('input');
+                    const exercise = inputs[0].value.trim();
+                    const sets = inputs[1].value.trim();
+                    const reps = inputs[2].value.trim();
+                    const weight = inputs[3].value.trim();
+                    const amrap = inputs[4].checked;
+                    const superset = inputs[5].checked;
+                    
+                    if (exercise && sets) {
+                        exercises.push({
+                            section: table.section,
+                            exercise,
+                            sets,
+                            reps,
+                            weight,
+                            amrap,
+                            superset
+                        });
+                    }
+                });
+            });
+            
+            return {
+                ...sessionData,
+                generalInfo: {
+                    bodyweight: document.getElementById('bodyweight').value,
+                    mood: document.getElementById('mood').value,
+                    sleep: document.getElementById('sleep').value,
+                    notes: document.getElementById('notes').value
+                },
+                exercises,
+                completedAt: new Date().toISOString()
+            };
+        }
+
+        function saveSession() {
+            const sessionData = collectSessionData();
+            
+            // Save to localStorage
+            const sessions = JSON.parse(localStorage.getItem('ironMythSessions') || '[]');
+            sessions.push(sessionData);
+            localStorage.setItem('ironMythSessions', JSON.stringify(sessions));
+            
+            // Update training book
+            if (sessionData.trainingBookId) {
+                updateTrainingBook(sessionData);
+            }
+            
+            // Clear draft
+            localStorage.removeItem('ironMythSessionDraft');
+            
+            // Show success animation
+            showSuccessAnimation();
+        }
+        
+        function updateTrainingBook(sessionData) {
+            const trainingBooks = JSON.parse(localStorage.getItem('ironMythTrainingBooks') || '{}');
+            const book = trainingBooks[sessionData.trainingBookId];
+            
+            if (book) {
+                book.sessions += 1;
+                book.lastSession = new Date().toISOString();
+                
+                // Calculate total volume
+                let totalVolume = 0;
+                sessionData.exercises.forEach(exercise => {
+                    if (exercise.weight && exercise.sets && exercise.reps) {
+                        const sets = parseInt(exercise.sets) || 0;
+                        const reps = parseInt(exercise.reps) || 0;
+                        const weight = parseFloat(exercise.weight) || 0;
+                        totalVolume += sets * reps * weight;
+                    }
+                });
+                book.totalVolume += totalVolume;
+                
+                localStorage.setItem('ironMythTrainingBooks', JSON.stringify(trainingBooks));
+            }
+        }
+
+        function saveDraft() {
+            const sessionData = collectSessionData();
+            localStorage.setItem('ironMythSessionDraft', JSON.stringify(sessionData));
+            
+            showNotification('Draft saved!', 'success');
+        }
+
+        function quickSave() {
+            saveDraft();
+        }
+
+        function autoSave() {
+            const sessionData = collectSessionData();
+            if (sessionData.exercises.length > 0) {
+                localStorage.setItem('ironMythSessionDraft', JSON.stringify(sessionData));
+                showNotification('Auto-saved', 'info');
+            }
+        }
+
+        function loadDraft() {
+            const draft = localStorage.getItem('ironMythSessionDraft');
+            if (draft) {
+                const draftData = JSON.parse(draft);
+                
+                // Load general info
+                if (draftData.generalInfo) {
+                    document.getElementById('bodyweight').value = draftData.generalInfo.bodyweight || '';
+                    document.getElementById('mood').value = draftData.generalInfo.mood || '7';
+                    document.getElementById('sleep').value = draftData.generalInfo.sleep || '';
+                    document.getElementById('notes').value = draftData.generalInfo.notes || '';
+                    document.getElementById('mood-value').textContent = draftData.generalInfo.mood || '7';
+                }
+                
+                // Note: Loading exercise data would require more complex logic
+                // to populate the tables correctly
+            }
+        }
+
+        function showSuccessAnimation() {
+            // Create success overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50';
+            overlay.innerHTML = `
+                <div class="text-center">
+                    <div style="font-size: 80px; margin-bottom: 24px;">🏆</div>
+                    <h2 class="text-2xl font-bold mb-4">Session Complete!</h2>
+                    <p class="text-gray-300 mb-6">+20 XP earned</p>
+                    <div class="text-green-400 font-bold text-lg">Gained: The Dedicated</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            
+            // Animate success
+            anime({
+                targets: overlay,
+                opacity: [0, 1],
+                duration: 500,
+                easing: 'easeOutQuart'
+            });
+            
+            // Redirect after animation
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 3000);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-3 rounded-lg z-50 ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            anime({
+                targets: notification,
+                translateX: [100, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 100],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeOutQuart',
+                    complete: () => notification.remove()
+                });
+            }, 2000);
+        }
+
+        function goBack() {
+            // Show confirmation if there's unsaved data
+            const sessionData = collectSessionData();
+            if (sessionData.exercises.length > 0) {
+                if (confirm('You have unsaved data. Are you sure you want to leave?')) {
+                    window.location.href = 'index.html';
+                }
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Update stats whenever inputs change
+        document.addEventListener('input', function(e) {
+            if (e.target.tagName === 'INPUT' && e.target.type !== 'range') {
+                updateSessionStats();
+            }
+        });
+    </script>
+</body>
+</html>

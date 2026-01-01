@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program Builder - Iron Myth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: #0F0F0F;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .builder-header {
+            background: linear-gradient(135deg, rgba(58, 122, 254, 0.1), rgba(46, 204, 113, 0.1));
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .builder-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/energy-background.png') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .builder-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            border: 1px solid rgba(58, 122, 254, 0.1);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #E0E0E0;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0F0F0F;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #3A7AFE;
+            background: #1A1A1A;
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(58, 122, 254, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #333;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        .btn-danger {
+            background: #EF4444;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+        
+        .day-card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            border: 1px solid rgba(58, 122, 254, 0.2);
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .day-card:hover {
+            border-color: rgba(58, 122, 254, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .day-header {
+            background: rgba(58, 122, 254, 0.1);
+            padding: 16px;
+            border-bottom: 1px solid rgba(58, 122, 254, 0.2);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .exercise-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 2fr auto;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #333;
+            align-items: center;
+        }
+        
+        .exercise-row:last-child {
+            border-bottom: none;
+        }
+        
+        .exercise-input {
+            background: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .exercise-input:focus {
+            outline: none;
+            border-color: #3A7AFE;
+            background: #1A1A1A;
+        }
+        
+        .add-exercise-btn {
+            background: rgba(58, 122, 254, 0.2);
+            border: 1px dashed #3A7AFE;
+            border-radius: 8px;
+            padding: 12px;
+            color: #3A7AFE;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-exercise-btn:hover {
+            background: rgba(58, 122, 254, 0.3);
+        }
+        
+        .ai-chat-container {
+            background: #1A1A1A;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(58, 122, 254, 0.2);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .ai-message {
+            background: rgba(58, 122, 254, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3A7AFE;
+        }
+        
+        .user-message {
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2ECC71;
+            text-align: right;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 16px;
+            background: rgba(58, 122, 254, 0.1);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #3A7AFE;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+        
+        .content-wrapper {
+            padding: 20px 16px 100px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 16px;
+            background: rgba(26, 26, 26, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(58, 122, 254, 0.2);
+        }
+        
+        .program-preview {
+            background: #1A1A1A;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+        
+        .preview-day {
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2ECC71;
+        }
+        
+        .preview-exercise {
+            background: #0F0F0F;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 4px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <button class="back-btn" onclick="goBack()">
+            <span style="color: white; font-size: 18px;">←</span>
+        </button>
+        
+        <!-- Builder Header -->
+        <div class="builder-header">
+            <div class="builder-content">
+                <h1 class="text-2xl font-bold mb-2" id="builder-title">Program Builder</h1>
+                <p class="text-gray-300" id="builder-subtitle">Create your personalized training program</p>
+            </div>
+        </div>
+
+        <!-- Mode Selection Screen -->
+        <div id="mode-selection" class="mode-screen">
+            <div class="grid grid-cols-1 gap-4 mb-6">
+                <div class="card p-6 cursor-pointer" onclick="startAICreator()">
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-white text-2xl">🤖</span>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-lg mb-1">Create with AI</h3>
+                            <p class="text-gray-400 text-sm">Answer questions about your goals and let AI build a personalized program</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 cursor-pointer" onclick="startManualBuilder()">
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-white text-2xl">🔨</span>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-lg mb-1">Build Manually</h3>
+                            <p class="text-gray-400 text-sm">Create your program from scratch with full control over every detail</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Creator Screen -->
+        <div id="ai-creator" class="mode-screen" style="display: none;">
+            <div class="ai-chat-container" id="ai-chat">
+                <div class="ai-message">
+                    <strong>AI Trainer:</strong> Hello! I'm here to help you create a personalized training program. I'll ask you some questions to understand your goals, experience, and preferences. Let's start!<br><br>
+                    <strong>Question 1:</strong> What's your current fitness experience level? (Beginner, Intermediate, Advanced)
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+            
+            <div class="flex gap-2 mt-4">
+                <input type="text" class="form-input flex-1" id="ai-input" placeholder="Type your answer...">
+                <button class="btn-primary" style="width: auto;" onclick="sendAIMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- Manual Builder Screen -->
+        <div id="manual-builder" class="mode-screen" style="display: none;">
+            <!-- Program Info -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-bold text-lg mb-4">Program Information</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Program Name</label>
+                    <input type="text" class="form-input" id="program-name" placeholder="e.g., My Custom Push Pull Legs">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Days per Week</label>
+                        <select class="form-select" id="program-days">
+                            <option value="3">3 Days</option>
+                            <option value="4">4 Days</option>
+                            <option value="5">5 Days</option>
+                            <option value="6">6 Days</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="program-level">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Program Description</label>
+                    <textarea class="form-textarea" id="program-description" placeholder="Describe your program goals and focus..."></textarea>
+                </div>
+            </div>
+
+            <!-- Training Days -->
+            <div id="training-days-container">
+                <!-- Days will be dynamically added here -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6">
+                <button class="btn-primary" onclick="saveProgram()">
+                    Save Program
+                </button>
+                <button class="btn-secondary" onclick="previewProgram()">
+                    Preview Program
+                </button>
+            </div>
+        </div>
+
+        <!-- Program Preview -->
+        <div id="program-preview" class="mode-screen" style="display: none;">
+            <div class="program-preview">
+                <h3 class="font-bold text-lg mb-4">Program Preview</h3>
+                <div id="preview-content">
+                    <!-- Preview content will be generated here -->
+                </div>
+                <button class="btn-primary mt-4" onclick="confirmSaveProgram()">
+                    Confirm & Save Program
+                </button>
+                <button class="btn-secondary" onclick="backToBuilder()">
+                    Back to Builder
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'selection';
+        let aiConversation = [];
+        let aiStep = 0;
+        let currentProgram = {
+            name: '',
+            days: 3,
+            level: 'Beginner',
+            description: '',
+            trainingDays: []
+        };
+
+        // AI Trainer Questions
+        const aiQuestions = [
+            {
+                question: "What's your current fitness experience level? (Beginner, Intermediate, Advanced)",
+                key: "experience",
+                followUp: "Great! How many days per week can you train? (3-6 days)"
+            },
+            {
+                question: "How many days per week can you train? (3-6 days)",
+                key: "days",
+                followUp: "What's your primary goal? (Strength, Muscle Building, Fat Loss, General Fitness)"
+            },
+            {
+                question: "What's your primary goal? (Strength, Muscle Building, Fat Loss, General Fitness)",
+                key: "goal",
+                followUp: "How long can you spend per session? (30-90 minutes)"
+            },
+            {
+                question: "How long can you spend per session? (30-90 minutes)",
+                key: "duration",
+                followUp: "What equipment do you have access to? (Gym, Home Gym, Bodyweight only)"
+            },
+            {
+                question: "What equipment do you have access to? (Gym, Home Gym, Bodyweight only)",
+                key: "equipment",
+                followUp: "Any injuries or limitations I should know about?"
+            },
+            {
+                question: "Any injuries or limitations I should know about?",
+                key: "injuries",
+                followUp: "What are your favorite exercises or muscle groups to train?"
+            },
+            {
+                question: "What are your favorite exercises or muscle groups to train?",
+                key: "preferences",
+                followUp: "Any exercises you dislike or want to avoid?"
+            },
+            {
+                question: "Any exercises you dislike or want to avoid?",
+                key: "dislikes",
+                followUp: "Perfect! I have all the information I need. Let me create your personalized program."
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupAIInput();
+        });
+
+        function setupAIInput() {
+            const aiInput = document.getElementById('ai-input');
+            aiInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendAIMessage();
+                }
+            });
+        }
+
+        function startAICreator() {
+            currentMode = 'ai';
+            document.getElementById('mode-selection').style.display = 'none';
+            document.getElementById('ai-creator').style.display = 'block';
+            document.getElementById('builder-title').textContent = 'AI Program Creator';
+            document.getElementById('builder-subtitle').textContent = 'Answer questions to create your personalized program';
+            
+            aiStep = 0;
+            aiConversation = [];
+        }
+
+        function startManualBuilder() {
+            currentMode = 'manual';
+            document.getElementById('mode-selection').style.display = 'none';
+            document.getElementById('manual-builder').style.display = 'block';
+            document.getElementById('builder-title').textContent = 'Manual Program Builder';
+            document.getElementById('builder-subtitle').textContent = 'Create your program from scratch';
+            
+            initializeManualBuilder();
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addUserMessage(message);
+            input.value = '';
+            
+            // Store response
+            if (aiStep < aiQuestions.length) {
+                aiConversation.push({
+                    key: aiQuestions[aiStep].key,
+                    value: message
+                });
+            }
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Process next step
+            setTimeout(() => {
+                hideTypingIndicator();
+                processAIStep();
+            }, 1500);
+        }
+
+        function addUserMessage(message) {
+            const chat = document.getElementById('ai-chat');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-message';
+            userDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            chat.appendChild(userDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function addAIMessage(message) {
+            const chat = document.getElementById('ai-chat');
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'ai-message';
+            aiDiv.innerHTML = `<strong>AI Trainer:</strong> ${message}`;
+            chat.appendChild(aiDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typing-indicator').style.display = 'block';
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typing-indicator').style.display = 'none';
+        }
+
+        function processAIStep() {
+            aiStep++;
+            
+            if (aiStep < aiQuestions.length) {
+                addAIMessage(aiQuestions[aiStep].question);
+            } else if (aiStep === aiQuestions.length) {
+                // Generate program
+                addAIMessage("Perfect! I have all the information I need. Let me create your personalized program...");
+                setTimeout(() => {
+                    generateAIProgram();
+                }, 2000);
+            }
+        }
+
+        function generateAIProgram() {
+            // Extract conversation data
+            const data = {};
+            aiConversation.forEach(item => {
+                data[item.key] = item.value;
+            });
+            
+            // Generate program based on responses
+            const program = createAIProgram(data);
+            
+            // Show program preview
+            showAIProgramPreview(program);
+        }
+
+        function createAIProgram(data) {
+            const program = {
+                name: `AI Generated ${data.goal || 'Fitness'} Program`,
+                days: parseInt(data.days) || 3,
+                level: data.experience || 'Beginner',
+                description: `Personalized ${data.goal || 'fitness'} program designed for ${data.experience || 'your'} level. ${data.duration || '60'}-minute sessions, ${data.days || '3'} days per week.`,
+                trainingDays: []
+            };
+            
+            // Generate training days based on responses
+            const days = parseInt(data.days) || 3;
+            const goal = data.goal?.toLowerCase() || 'muscle building';
+            const equipment = data.equipment?.toLowerCase() || 'gym';
+            
+            if (days === 3) {
+                program.trainingDays = [
+                    { name: 'Push Day', exercises: generatePushExercises(goal, equipment) },
+                    { name: 'Pull Day', exercises: generatePullExercises(goal, equipment) },
+                    { name: 'Legs Day', exercises: generateLegExercises(goal, equipment) }
+                ];
+            } else if (days === 4) {
+                program.trainingDays = [
+                    { name: 'Upper Body - Push', exercises: generatePushExercises(goal, equipment) },
+                    { name: 'Lower Body', exercises: generateLegExercises(goal, equipment) },
+                    { name: 'Upper Body - Pull', exercises: generatePullExercises(goal, equipment) },
+                    { name: 'Full Body', exercises: generateFullBodyExercises(goal, equipment) }
+                ];
+            } else {
+                // 5-6 days: Bro split
+                program.trainingDays = [
+                    { name: 'Chest & Triceps', exercises: generateChestExercises(goal, equipment) },
+                    { name: 'Back & Biceps', exercises: generateBackExercises(goal, equipment) },
+                    { name: 'Legs', exercises: generateLegExercises(goal, equipment) },
+                    { name: 'Shoulders', exercises: generateShoulderExercises(goal, equipment) },
+                    { name: 'Arms', exercises: generateArmExercises(goal, equipment) }
+                ];
+                
+                if (days === 6) {
+                    program.trainingDays.push({ name: 'Full Body', exercises: generateFullBodyExercises(goal, equipment) });
+                }
+            }
+            
+            return program;
+        }
+
+        function generatePushExercises(goal, equipment) {
+            return [
+                { name: 'Bench Press', sets: '4', reps: '8-10', notes: 'Main chest exercise' },
+                { name: 'Overhead Press', sets: '3', reps: '10-12', notes: 'Shoulder focus' },
+                { name: 'Incline Dumbbell Press', sets: '3', reps: '10-12', notes: 'Upper chest' },
+                { name: 'Dumbbell Flyes', sets: '2', reps: '12-15', notes: 'Chest isolation' },
+                { name: 'Tricep Pushdowns', sets: '3', reps: '12-15', notes: 'Tricep finisher' }
+            ];
+        }
+
+        function generatePullExercises(goal, equipment) {
+            return [
+                { name: 'Pull-ups', sets: '4', reps: '6-10', notes: 'Main back exercise' },
+                { name: 'Barbell Row', sets: '3', reps: '10-12', notes: 'Back thickness' },
+                { name: 'Lat Pulldown', sets: '3', reps: '10-12', notes: 'Lat width' },
+                { name: 'Face Pulls', sets: '3', reps: '15-20', notes: 'Rear delts' },
+                { name: 'Bicep Curls', sets: '3', reps: '12-15', notes: 'Bicep finisher' }
+            ];
+        }
+
+        function generateLegExercises(goal, equipment) {
+            return [
+                { name: 'Squats', sets: '4', reps: '8-10', notes: 'Main leg exercise' },
+                { name: 'Romanian Deadlifts', sets: '3', reps: '10-12', notes: 'Hamstrings and glutes' },
+                { name: 'Leg Press', sets: '3', reps: '12-15', notes: 'Quad focus' },
+                { name: 'Leg Curls', sets: '3', reps: '12-15', notes: 'Hamstring isolation' },
+                { name: 'Calf Raises', sets: '4', reps: '15-20', notes: 'Calf development' }
+            ];
+        }
+
+        function generateChestExercises(goal, equipment) {
+            return [
+                { name: 'Bench Press', sets: '4', reps: '8-10', notes: 'Main chest movement' },
+                { name: 'Incline Dumbbell Press', sets: '3', reps: '10-12', notes: 'Upper chest' },
+                { name: 'Chest Dips', sets: '3', reps: '8-12', notes: 'Lower chest' },
+                { name: 'Cable Crossover', sets: '3', reps: '12-15', notes: 'Chest isolation' }
+            ];
+        }
+
+        function generateBackExercises(goal, equipment) {
+            return [
+                { name: 'Deadlifts', sets: '4', reps: '5-8', notes: 'Main back movement' },
+                { name: 'Pull-ups', sets: '3', reps: '6-10', notes: 'Lat width' },
+                { name: 'Barbell Row', sets: '3', reps: '10-12', notes: 'Back thickness' },
+                { name: 'Cable Row', sets: '3', reps: '12-15', notes: 'Back detail' }
+            ];
+        }
+
+        function generateShoulderExercises(goal, equipment) {
+            return [
+                { name: 'Overhead Press', sets: '4', reps: '8-10', notes: 'Main shoulder movement' },
+                { name: 'Lateral Raises', sets: '3', reps: '12-15', notes: 'Side delts' },
+                { name: 'Rear Delt Flyes', sets: '3', reps: '15-20', notes: 'Rear delts' },
+                { name: 'Face Pulls', sets: '3', reps: '15-20', notes: 'Rear delts and rotator cuff' }
+            ];
+        }
+
+        function generateArmExercises(goal, equipment) {
+            return [
+                { name: 'Barbell Curls', sets: '3', reps: '10-12', notes: 'Bicep mass' },
+                { name: 'Tricep Dips', sets: '3', reps: '8-12', notes: 'Tricep mass' },
+                { name: 'Hammer Curls', sets: '3', reps: '12-15', notes: 'Bicep peak' },
+                { name: 'Tricep Pushdowns', sets: '3', reps: '12-15', notes: 'Tricep definition' }
+            ];
+        }
+
+        function generateFullBodyExercises(goal, equipment) {
+            return [
+                { name: 'Squats', sets: '3', reps: '10-12', notes: 'Legs' },
+                { name: 'Bench Press', sets: '3', reps: '10-12', notes: 'Chest' },
+                { name: 'Rows', sets: '3', reps: '10-12', notes: 'Back' },
+                { name: 'Overhead Press', sets: '3', reps: '10-12', notes: 'Shoulders' },
+                { name: 'Bicep Curls', sets: '2', reps: '12-15', notes: 'Arms' }
+            ];
+        }
+
+        function showAIProgramPreview(program) {
+            currentProgram = program;
+            document.getElementById('ai-creator').style.display = 'none';
+            document.getElementById('program-preview').style.display = 'block';
+            
+            const previewContent = document.getElementById('preview-content');
+            let html = `
+                <h4 class="font-bold mb-2">${program.name}</h4>
+                <p class="text-gray-400 text-sm mb-4">${program.description}</p>
+                <div class="grid grid-cols-3 gap-4 mb-4 text-sm">
+                    <div><strong>Days:</strong> ${program.days}</div>
+                    <div><strong>Level:</strong> ${program.level}</div>
+                </div>
+            `;
+            
+            program.trainingDays.forEach((day, index) => {
+                html += `
+                    <div class="preview-day">
+                        <h5 class="font-semibold mb-2">Day ${index + 1}: ${day.name}</h5>
+                `;
+                
+                day.exercises.forEach(exercise => {
+                    html += `
+                        <div class="preview-exercise">
+                            <strong>${exercise.name}</strong> - ${exercise.sets} sets × ${exercise.reps} reps
+                            ${exercise.notes ? `<br><small class="text-gray-400">${exercise.notes}</small>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            });
+            
+            previewContent.innerHTML = html;
+        }
+
+        // Manual Builder Functions
+        function initializeManualBuilder() {
+            updateTrainingDays();
+            
+            // Setup event listeners
+            document.getElementById('program-name').addEventListener('input', updateProgramInfo);
+            document.getElementById('program-days').addEventListener('change', updateTrainingDays);
+            document.getElementById('program-level').addEventListener('change', updateProgramInfo);
+            document.getElementById('program-description').addEventListener('input', updateProgramInfo);
+        }
+
+        function updateProgramInfo() {
+            currentProgram.name = document.getElementById('program-name').value;
+            currentProgram.days = parseInt(document.getElementById('program-days').value);
+            currentProgram.level = document.getElementById('program-level').value;
+            currentProgram.description = document.getElementById('program-description').value;
+        }
+
+        function updateTrainingDays() {
+            const days = parseInt(document.getElementById('program-days').value);
+            const container = document.getElementById('training-days-container');
+            
+            // Clear existing days
+            container.innerHTML = '';
+            currentProgram.trainingDays = [];
+            
+            // Create new days
+            for (let i = 0; i < days; i++) {
+                const dayName = getDefaultDayName(i);
+                const dayCard = createDayCard(i, dayName);
+                container.appendChild(dayCard);
+                
+                currentProgram.trainingDays.push({
+                    name: dayName,
+                    exercises: []
+                });
+            }
+        }
+
+        function getDefaultDayName(index) {
+            const names = ['Push Day', 'Pull Day', 'Legs Day', 'Upper Body', 'Lower Body', 'Full Body'];
+            return names[index] || `Day ${index + 1}`;
+        }
+
+        function createDayCard(dayIndex, dayName) {
+            const card = document.createElement('div');
+            card.className = 'day-card';
+            card.innerHTML = `
+                <div class="day-header">
+                    <div class="flex-1">
+                        <input type="text" class="form-input font-bold" value="${dayName}" 
+                               onchange="updateDayName(${dayIndex}, this.value)"
+                               style="background: transparent; border: none; padding: 0; font-size: 16px;">
+                    </div>
+                </div>
+                <div class="p-4">
+                    <div id="exercises-${dayIndex}">
+                        <!-- Exercises will be added here -->
+                    </div>
+                    <button class="add-exercise-btn" onclick="addExercise(${dayIndex})">
+                        + Add Exercise
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        function updateDayName(index, name) {
+            currentProgram.trainingDays[index].name = name;
+        }
+
+        function addExercise(dayIndex) {
+            const container = document.getElementById(`exercises-${dayIndex}`);
+            const exerciseDiv = document.createElement('div');
+            exerciseDiv.className = 'exercise-row';
+            exerciseDiv.innerHTML = `
+                <input type="text" class="exercise-input" placeholder="Exercise name" onchange="updateExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, 'name', this.value)">
+                <input type="text" class="exercise-input" placeholder="Sets" onchange="updateExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, 'sets', this.value)">
+                <input type="text" class="exercise-input" placeholder="Reps" onchange="updateExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, 'reps', this.value)">
+                <input type="text" class="exercise-input" placeholder="Weight" onchange="updateExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, 'weight', this.value)">
+                <input type="text" class="exercise-input" placeholder="Notes" onchange="updateExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, 'notes', this.value)">
+                <button class="btn-danger" onclick="removeExercise(${dayIndex}, ${currentProgram.trainingDays[dayIndex].exercises.length}, this)">×</button>
+            `;
+            container.appendChild(exerciseDiv);
+            
+            // Add to program data
+            currentProgram.trainingDays[dayIndex].exercises.push({
+                name: '',
+                sets: '',
+                reps: '',
+                weight: '',
+                notes: ''
+            });
+            
+            // Animate new exercise
+            anime({
+                targets: exerciseDiv,
+                translateY: [-20, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function updateExercise(dayIndex, exerciseIndex, field, value) {
+            if (currentProgram.trainingDays[dayIndex] && currentProgram.trainingDays[dayIndex].exercises[exerciseIndex]) {
+                currentProgram.trainingDays[dayIndex].exercises[exerciseIndex][field] = value;
+            }
+        }
+
+        function removeExercise(dayIndex, exerciseIndex, button) {
+            const exerciseDiv = button.closest('.exercise-row');
+            
+            anime({
+                targets: exerciseDiv,
+                translateX: [0, -50],
+                opacity: [1, 0],
+                duration: 300,
+                easing: 'easeOutQuart',
+                complete: () => {
+                    exerciseDiv.remove();
+                    // Remove from program data
+                    if (currentProgram.trainingDays[dayIndex]) {
+                        currentProgram.trainingDays[dayIndex].exercises.splice(exerciseIndex, 1);
+                    }
+                }
+            });
+        }
+
+        function previewProgram() {
+            if (!currentProgram.name.trim()) {
+                alert('Please enter a program name');
+                return;
+            }
+            
+            if (currentProgram.trainingDays.some(day => day.exercises.length === 0)) {
+                alert('Please add at least one exercise to each training day');
+                return;
+            }
+            
+            document.getElementById('manual-builder').style.display = 'none';
+            document.getElementById('program-preview').style.display = 'block';
+            
+            const previewContent = document.getElementById('preview-content');
+            let html = `
+                <h4 class="font-bold mb-2">${currentProgram.name}</h4>
+                <p class="text-gray-400 text-sm mb-4">${currentProgram.description || 'Custom training program'}</p>
+                <div class="grid grid-cols-3 gap-4 mb-4 text-sm">
+                    <div><strong>Days:</strong> ${currentProgram.days}</div>
+                    <div><strong>Level:</strong> ${currentProgram.level}</div>
+                </div>
+            `;
+            
+            currentProgram.trainingDays.forEach((day, index) => {
+                html += `
+                    <div class="preview-day">
+                        <h5 class="font-semibold mb-2">Day ${index + 1}: ${day.name}</h5>
+                `;
+                
+                day.exercises.forEach(exercise => {
+                    html += `
+                        <div class="preview-exercise">
+                            <strong>${exercise.name}</strong> - ${exercise.sets} sets × ${exercise.reps} reps
+                            ${exercise.weight ? ` @ ${exercise.weight}kg` : ''}
+                            ${exercise.notes ? `<br><small class="text-gray-400">${exercise.notes}</small>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            });
+            
+            previewContent.innerHTML = html;
+        }
+
+        function confirmSaveProgram() {
+            saveProgram();
+        }
+
+        function backToBuilder() {
+            document.getElementById('program-preview').style.display = 'none';
+            document.getElementById('manual-builder').style.display = 'block';
+        }
+
+        function saveProgram() {
+            if (!currentProgram.name.trim()) {
+                alert('Please enter a program name');
+                return;
+            }
+            
+            if (currentProgram.trainingDays.some(day => day.exercises.length === 0)) {
+                alert('Please add at least one exercise to each training day');
+                return;
+            }
+            
+            // Generate unique ID
+            const programId = 'program_' + Date.now();
+            const programData = {
+                ...currentProgram,
+                id: programId,
+                createdAt: new Date().toISOString(),
+                isActive: false
+            };
+            
+            // Save to localStorage
+            const programs = JSON.parse(localStorage.getItem('ironMythPrograms') || '[]');
+            programs.push(programData);
+            localStorage.setItem('ironMythPrograms', JSON.stringify(programs));
+            
+            // Create training books for this program
+            createTrainingBooks(programData);
+            
+            // Show success message
+            showSuccessMessage();
+        }
+
+        function createTrainingBooks(program) {
+            const trainingBooks = JSON.parse(localStorage.getItem('ironMythTrainingBooks') || '{}');
+            
+            program.trainingDays.forEach((day, index) => {
+                const bookId = `${program.id}_day${index}`;
+                trainingBooks[bookId] = {
+                    programId: program.id,
+                    programName: program.name,
+                    dayName: day.name,
+                    dayIndex: index,
+                    sessions: 0,
+                    lastSession: null,
+                    totalVolume: 0,
+                    personalBests: {}
+                };
+            });
+            
+            localStorage.setItem('ironMythTrainingBooks', JSON.stringify(trainingBooks));
+        }
+
+        function showSuccessMessage() {
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50';
+            overlay.innerHTML = `
+                <div class="text-center p-6">
+                    <div style="font-size: 60px; margin-bottom: 24px;">🎉</div>
+                    <h2 class="text-2xl font-bold mb-4">Program Created!</h2>
+                    <p class="text-gray-300 mb-6">Your program has been saved and is ready to use</p>
+                    <button class="btn-primary" onclick="goToPrograms()">
+                        Go to Programs
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            
+            anime({
+                targets: overlay,
+                opacity: [0, 1],
+                duration: 500,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function goToPrograms() {
+            window.location.href = 'index.html';
+        }
+
+        function goBack() {
+            if (currentMode === 'selection') {
+                window.location.href = 'index.html';
+            } else {
+                // Reset to mode selection
+                document.querySelectorAll('.mode-screen').forEach(screen => {
+                    screen.style.display = 'none';
+                });
+                document.getElementById('mode-selection').style.display = 'block';
+                document.getElementById('builder-title').textContent = 'Program Builder';
+                document.getElementById('builder-subtitle').textContent = 'Create your personalized training program';
+                currentMode = 'selection';
+                
+                // Reset data
+                currentProgram = {
+                    name: '',
+                    days: 3,
+                    level: 'Beginner',
+                    description: '',
+                    trainingDays: []
+                };
+            }
+        }
+    </script>
+</body>
+</html>

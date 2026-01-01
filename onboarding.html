@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Myth - Welcome</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: #0F0F0F;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .onboarding-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .screen {
+            display: none;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .screen.active {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-image {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(58, 122, 254, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 30px rgba(58, 122, 254, 0.5);
+            }
+        }
+        
+        .feature-card {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 16px 0;
+            border: 1px solid rgba(58, 122, 254, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: rgba(58, 122, 254, 0.3);
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 16px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 24px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(58, 122, 254, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #1A1A1A;
+            border: 2px solid #3A7AFE;
+            border-radius: 12px;
+            padding: 16px 32px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            color: #3A7AFE;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .btn-secondary:hover {
+            background: #3A7AFE;
+            color: white;
+        }
+        
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 32px 0;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: #3A7AFE;
+            width: 24px;
+            border-radius: 4px;
+        }
+        
+        .privacy-badge {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(39, 174, 96, 0.1));
+            border: 1px solid #2ECC71;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .typewriter-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            min-height: 60px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        p {
+            color: #B0B0B0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <!-- Screen 1: Welcome -->
+        <div id="screen-1" class="screen active">
+            <div class="hero-image">🏋️</div>
+            <h1>Iron Myth</h1>
+            <div class="typewriter-text">
+                <span id="typed-welcome"></span>
+            </div>
+            <p class="mb-6">Your personal gym companion that respects your privacy and celebrates your journey.</p>
+            
+            <div class="privacy-badge">
+                <div class="flex items-center justify-center mb-2">
+                    <span class="text-green-400 text-2xl mr-2">🔒</span>
+                    <span class="font-semibold text-green-400">Privacy First</span>
+                </div>
+                <p class="text-sm text-gray-300">No subscriptions. No data collection. No accounts required.</p>
+            </div>
+            
+            <button class="btn-primary" onclick="nextScreen()">
+                Begin Your Journey
+            </button>
+        </div>
+
+        <!-- Screen 2: How It Works -->
+        <div id="screen-2" class="screen">
+            <h1>How It Works</h1>
+            <p class="mb-6">Three simple steps to forge your legend</p>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h2>Build Your Program</h2>
+                <p>Choose from pre-made templates or create your own training split. AI assistance available.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h2>Log Your Training</h2>
+                <p>Track every set, rep, and weight. Monitor your progress with detailed session history.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h2>Evolve Through Insight</h2>
+                <p>Gamified progression with XP, missions, and achievements. Discover patterns in your training.</p>
+            </div>
+            
+            <button class="btn-primary" onclick="nextScreen()">
+                Continue
+            </button>
+        </div>
+
+        <!-- Screen 3: Privacy -->
+        <div id="screen-3" class="screen">
+            <div class="hero-image" style="background: linear-gradient(135deg, #2ECC71, #27AE60);">🔒</div>
+            <h1>Your Data, Your Control</h1>
+            <div class="typewriter-text">
+                <span id="typed-privacy"></span>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <div class="flex items-start">
+                    <span class="text-green-400 text-xl mr-3 mt-1">✓</span>
+                    <div>
+                        <h3 class="font-semibold mb-1">Everything Stays Local</h3>
+                        <p class="text-sm text-gray-400">All your training data is stored on your device only.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start">
+                    <span class="text-green-400 text-xl mr-3 mt-1">✓</span>
+                    <div>
+                        <h3 class="font-semibold mb-1">Optional Backup</h3>
+                        <p class="text-sm text-gray-400">Export your data via email only if you want to.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start">
+                    <span class="text-green-400 text-xl mr-3 mt-1">✓</span>
+                    <div>
+                        <h3 class="font-semibold mb-1">No Tracking</h3>
+                        <p class="text-sm text-gray-400">We don't collect analytics, usage data, or personal information.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-primary" onclick="startApp()">
+                Enter the Gym
+            </button>
+        </div>
+
+        <!-- Progress Dots -->
+        <div class="progress-dots">
+            <div class="dot active" id="dot-1"></div>
+            <div class="dot" id="dot-2"></div>
+            <div class="dot" id="dot-3"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 1;
+        const totalScreens = 3;
+
+        // Initialize typewriter effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Welcome screen typewriter
+            new Typed('#typed-welcome', {
+                strings: [
+                    'Welcome to your gym companion.',
+                    'Your journey begins here.',
+                    'Forge your legend in iron.'
+                ],
+                typeSpeed: 50,
+                backSpeed: 30,
+                backDelay: 2000,
+                loop: false,
+                showCursor: true,
+                cursorChar: '|'
+            });
+
+            // Animate feature cards
+            setTimeout(() => {
+                anime({
+                    targets: '.feature-card',
+                    translateY: [50, 0],
+                    opacity: [0, 1],
+                    duration: 600,
+                    delay: anime.stagger(200),
+                    easing: 'easeOutQuart'
+                });
+            }, 1000);
+        });
+
+        function nextScreen() {
+            if (currentScreen < totalScreens) {
+                // Hide current screen
+                document.getElementById(`screen-${currentScreen}`).classList.remove('active');
+                
+                // Update dot
+                document.getElementById(`dot-${currentScreen}`).classList.remove('active');
+                
+                currentScreen++;
+                
+                // Show next screen
+                document.getElementById(`screen-${currentScreen}`).classList.add('active');
+                
+                // Update dot
+                document.getElementById(`dot-${currentScreen}`).classList.add('active');
+                
+                // Initialize privacy screen typewriter
+                if (currentScreen === 3) {
+                    setTimeout(() => {
+                        new Typed('#typed-privacy', {
+                            strings: [
+                                'Your data belongs to you.',
+                                'Everything stays on your device.',
+                                'Privacy is not optional.'
+                            ],
+                            typeSpeed: 50,
+                            backSpeed: 30,
+                            backDelay: 2000,
+                            loop: false,
+                            showCursor: true,
+                            cursorChar: '|'
+                        });
+                    }, 500);
+                }
+            }
+        }
+
+        function startApp() {
+            // Animate transition to main app
+            anime({
+                targets: '.onboarding-container',
+                opacity: [1, 0],
+                duration: 500,
+                easing: 'easeOutQuart',
+                complete: () => {
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (currentScreen < totalScreens) {
+                    nextScreen();
+                } else {
+                    startApp();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Myth - Gym Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background-color: #0F0F0F;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .xp-bar {
+            background: linear-gradient(90deg, #3A7AFE 0%, #2ECC71 100%);
+            height: 8px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .xp-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(58, 122, 254, 0.4);
+            z-index: 1000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(58, 122, 254, 0.6);
+        }
+        
+        .nav-tab {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab.active {
+            color: #3A7AFE;
+        }
+        
+        .card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            border: 1px solid rgba(58, 122, 254, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: rgba(58, 122, 254, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3A7AFE, #2ECC71);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(58, 122, 254, 0.3);
+        }
+        
+        .achievement-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #F1C40F, #E67E22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto;
+        }
+        
+        .mission-card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            border-left: 4px solid #3A7AFE;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            stroke: #3A7AFE;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.5s ease;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, rgba(58, 122, 254, 0.1), rgba(46, 204, 113, 0.1));
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/energy-background.png') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #3A7AFE;
+        }
+        
+        .program-card {
+            background: #1A1A1A;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .program-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(58, 122, 254, 0.2);
+        }
+        
+        .program-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(58, 122, 254, 0.2);
+            padding: 8px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            color: #666;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: #3A7AFE;
+        }
+        
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            font-size: 20px;
+        }
+        
+        .content-wrapper {
+            padding-bottom: 100px;
+            padding-top: 20px;
+        }
+        
+        .mission-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(58, 122, 254, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .mission-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3A7AFE, #2ECC71);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Action Button -->
+    <div class="fab" onclick="startSession()">
+        <span style="color: white; font-size: 24px; font-weight: bold;">+</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper px-4">
+        <!-- Home Tab -->
+        <div id="home-tab" class="tab-content active">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1 class="text-2xl font-bold mb-2">Welcome Back, Warrior</h1>
+                    <p class="text-gray-300 mb-4">Ready to forge your legend?</p>
+                    
+                    <!-- XP Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-400">Level 7 - The Iron Poet</span>
+                            <span class="text-sm text-gray-400">1,750 / 2,300 XP</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="xp-bar" style="width: 76%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Training -->
+                    <div class="bg-black bg-opacity-30 rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Today's Training: Push Day</h3>
+                        <p class="text-sm text-gray-300 mb-3">Last session: 3 days ago</p>
+                        <button class="btn-primary w-full" onclick="startSession()">
+                            Start Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="card p-4 text-center">
+                    <div class="stat-number">12</div>
+                    <div class="text-sm text-gray-400">Sessions This Month</div>
+                </div>
+                <div class="card p-4 text-center">
+                    <div class="stat-number">5</div>
+                    <div class="text-sm text-gray-400">Day Streak</div>
+                </div>
+            </div>
+            
+            <!-- Quick Missions -->
+            <div class="card p-4">
+                <h3 class="font-semibold mb-3">Active Missions</h3>
+                <div class="space-y-3">
+                    <div class="mission-card">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Consistency Master</span>
+                            <span class="text-xs text-gray-400">3/7 days</span>
+                        </div>
+                        <div class="mission-progress">
+                            <div class="mission-progress-bar" style="width: 43%"></div>
+                        </div>
+                    </div>
+                    <div class="mission-card">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Leg Day Warrior</span>
+                            <span class="text-xs text-gray-400">1/3 sessions</span>
+                        </div>
+                        <div class="mission-progress">
+                            <div class="mission-progress-bar" style="width: 33%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Programs Tab -->
+        <div id="programs-tab" class="tab-content">
+            <h1 class="text-2xl font-bold mb-6">Training Programs</h1>
+            
+            <!-- Program Creation Options -->
+            <div class="grid grid-cols-1 gap-4 mb-6">
+                <div class="card p-4 cursor-pointer" onclick="showProgramBuilder()">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-white text-xl">⚡</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Create with AI</h3>
+                            <p class="text-sm text-gray-400">Let our AI build a personalized program</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-4 cursor-pointer" onclick="showManualBuilder()">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mr-4">
+                            <span class="text-white text-xl">🔨</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Build Manually</h3>
+                            <p class="text-sm text-gray-400">Create your own program from scratch</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- My Programs -->
+            <h2 class="text-lg font-semibold mb-4">My Programs</h2>
+            <div id="user-programs" class="space-y-4 mb-6">
+                <!-- User programs will be loaded here -->
+            </div>
+
+            <!-- Pre-made Programs -->
+            <h2 class="text-lg font-semibold mb-4">Pre-made Programs</h2>
+            <div class="space-y-4">
+                <div class="program-card">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.garagegymreviews.com/67335108cf1c239e013475d5f4282f37c407256c.jpg" alt="Strength Foundation" class="program-image">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Strength Foundation</h3>
+                        <p class="text-sm text-gray-400 mb-2">3 days/week • Beginner</p>
+                        <p class="text-sm mb-3">Build a solid foundation with compound movements</p>
+                        <div class="flex gap-2">
+                            <button class="btn-primary flex-1" onclick="selectProgram('strength')">Select</button>
+                            <button class="bg-gray-700 px-4 py-2 rounded-lg text-sm" onclick="viewProgram('strength')">View</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="program-card">
+                    <img src="https://kimi-web-img.moonshot.cn/img/ohioathleticperformance.com/4d794d04eb79f5d887b095969b7248725722d14d.jpg" alt="Push Pull Legs" class="program-image">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Push Pull Legs</h3>
+                        <p class="text-sm text-gray-400 mb-2">6 days/week • Intermediate</p>
+                        <p class="text-sm mb-3">Classic split for optimal muscle development</p>
+                        <div class="flex gap-2">
+                            <button class="btn-primary flex-1" onclick="selectProgram('ppl')">Select</button>
+                            <button class="bg-gray-700 px-4 py-2 rounded-lg text-sm" onclick="viewProgram('ppl')">View</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="program-card">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.thestrengthyard.com/f3c7ef987fe0cbe5dfd7b87f89e12cd62aa36209.jpg" alt="Powerbuilding" class="program-image">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Powerbuilding</h3>
+                        <p class="text-sm text-gray-400 mb-2">4 days/week • Advanced</p>
+                        <p class="text-sm mb-3">Combine strength and aesthetics</p>
+                        <div class="flex gap-2">
+                            <button class="btn-primary flex-1" onclick="selectProgram('powerbuilding')">Select</button>
+                            <button class="bg-gray-700 px-4 py-2 rounded-lg text-sm" onclick="viewProgram('powerbuilding')">View</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Books Tab -->
+        <div id="books-tab" class="tab-content">
+            <h1 class="text-2xl font-bold mb-6">Training Books</h1>
+            
+            <!-- Current Program Books -->
+            <div id="training-books-container" class="space-y-4">
+                <!-- Training books will be loaded here -->
+            </div>
+            
+            <!-- Recent Sessions -->
+            <h2 class="text-lg font-semibold mt-8 mb-4">Recent Sessions</h2>
+            <div class="space-y-3">
+                <div class="card p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-medium">Push Day</h4>
+                            <p class="text-sm text-gray-400">Dec 29, 2025 • 1h 15m</p>
+                        </div>
+                        <div class="text-green-400 font-semibold">+20 XP</div>
+                    </div>
+                </div>
+                
+                <div class="card p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-medium">Pull Day</h4>
+                            <p class="text-sm text-gray-400">Dec 27, 2025 • 1h 30m</p>
+                        </div>
+                        <div class="text-green-400 font-semibold">+20 XP</div>
+                    </div>
+                </div>
+                
+                <div class="card p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-medium">Leg Day</h4>
+                            <p class="text-sm text-gray-400">Dec 25, 2025 • 1h 45m</p>
+                        </div>
+                        <div class="text-green-400 font-semibold">+20 XP</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motivation Tab -->
+        <div id="motivation-tab" class="tab-content">
+            <h1 class="text-2xl font-bold mb-6">Insights & Progress</h1>
+            
+            <!-- Weekly Overview -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">This Week</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center">
+                        <div class="stat-number">4</div>
+                        <div class="text-sm text-gray-400">Sessions</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-number">2.8k</div>
+                        <div class="text-sm text-gray-400">kg Volume</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-number">156</div>
+                        <div class="text-sm text-gray-400">Total Sets</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-number">892</div>
+                        <div class="text-sm text-gray-400">Total Reps</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Chart -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">Volume Progress</h3>
+                <div id="volume-chart" style="height: 200px;"></div>
+            </div>
+            
+            <!-- Insights -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">Smart Insights</h3>
+                <div class="space-y-3">
+                    <div class="bg-blue-900 bg-opacity-30 p-3 rounded-lg">
+                        <div class="flex items-start">
+                            <span class="text-blue-400 mr-2">💡</span>
+                            <div>
+                                <p class="text-sm font-medium mb-1">Volume Improvement</p>
+                                <p class="text-xs text-gray-300">Your squat volume increased by 14% this week. Keep it up!</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-900 bg-opacity-30 p-3 rounded-lg">
+                        <div class="flex items-start">
+                            <span class="text-green-400 mr-2">🎯</span>
+                            <div>
+                                <p class="text-sm font-medium mb-1">Sleep Correlation</p>
+                                <p class="text-xs text-gray-300">Your best sessions happen with 7+ hours of sleep.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-900 bg-opacity-30 p-3 rounded-lg">
+                        <div class="flex items-start">
+                            <span class="text-yellow-400 mr-2">⚡</span>
+                            <div>
+                                <p class="text-sm font-medium mb-1">Streak Alert</p>
+                                <p class="text-xs text-gray-300">You're 2 days away from your longest streak!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Personal Records -->
+            <div class="card p-4">
+                <h3 class="font-semibold mb-4">Recent PRs</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-medium">Bench Press</span>
+                            <div class="text-sm text-gray-400">Dec 29</div>
+                        </div>
+                        <div class="text-yellow-400 font-bold">85 kg</div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-medium">Squat</span>
+                            <div class="text-sm text-gray-400">Dec 27</div>
+                        </div>
+                        <div class="text-yellow-400 font-bold">120 kg</div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-medium">Deadlift</span>
+                            <div class="text-sm text-gray-400">Dec 25</div>
+                        </div>
+                        <div class="text-yellow-400 font-bold">140 kg</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gamification Tab -->
+        <div id="gamification-tab" class="tab-content">
+            <h1 class="text-2xl font-bold mb-6">Your Journey</h1>
+            
+            <!-- Current Level -->
+            <div class="hero-section mb-6">
+                <div class="text-center">
+                    <div class="achievement-badge mb-4">
+                        <span>🏆</span>
+                    </div>
+                    <h2 class="text-xl font-bold mb-2">Level 7 - The Iron Poet</h2>
+                    <p class="text-gray-300 mb-4">1,750 / 2,300 XP to Level 8</p>
+                    <div class="w-full bg-gray-700 rounded-full h-3">
+                        <div class="xp-bar h-3" style="width: 76%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Missions -->
+            <h3 class="text-lg font-semibold mb-4">Active Missions</h3>
+            <div class="space-y-4 mb-6">
+                <div class="mission-card">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-medium">Consistency Master</h4>
+                        <span class="text-sm text-gray-400">+100 XP</span>
+                    </div>
+                    <p class="text-sm text-gray-300 mb-2">Train 7 days in a row</p>
+                    <div class="flex justify-between items-center">
+                        <div class="mission-progress flex-1 mr-3">
+                            <div class="mission-progress-bar" style="width: 43%"></div>
+                        </div>
+                        <span class="text-sm">3/7</span>
+                    </div>
+                </div>
+                
+                <div class="mission-card">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-medium">Leg Day Warrior</h4>
+                        <span class="text-sm text-gray-400">+150 XP</span>
+                    </div>
+                    <p class="text-sm text-gray-300 mb-2">Complete 3 leg sessions this week</p>
+                    <div class="flex justify-between items-center">
+                        <div class="mission-progress flex-1 mr-3">
+                            <div class="mission-progress-bar" style="width: 33%"></div>
+                        </div>
+                        <span class="text-sm">1/3</span>
+                    </div>
+                </div>
+                
+                <div class="mission-card">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-medium">Volume Beast</h4>
+                        <span class="text-sm text-gray-400">+200 XP</span>
+                    </div>
+                    <p class="text-sm text-gray-300 mb-2">Lift 10,000 kg total this week</p>
+                    <div class="flex justify-between items-center">
+                        <div class="mission-progress flex-1 mr-3">
+                            <div class="mission-progress-bar" style="width: 76%"></div>
+                        </div>
+                        <span class="text-sm">7.6k/10k</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Unlocked Titles -->
+            <h3 class="text-lg font-semibold mb-4">Unlocked Titles</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="card p-3 text-center">
+                    <div class="text-2xl mb-2">🏋️</div>
+                    <div class="text-sm font-medium">The Iron Poet</div>
+                    <div class="text-xs text-gray-400">Current</div>
+                </div>
+                
+                <div class="card p-3 text-center">
+                    <div class="text-2xl mb-2">🎯</div>
+                    <div class="text-sm font-medium">The Comeback Kid</div>
+                    <div class="text-xs text-gray-400">Unlocked</div>
+                </div>
+                
+                <div class="card p-3 text-center">
+                    <div class="text-2xl mb-2">💪</div>
+                    <div class="text-sm font-medium">Stiff on Those Legs</div>
+                    <div class="text-xs text-gray-400">Unlocked</div>
+                </div>
+                
+                <div class="card p-3 text-center">
+                    <div class="text-2xl mb-2">🔥</div>
+                    <div class="text-sm font-medium">The Ritualist</div>
+                    <div class="text-xs text-gray-400">Unlocked</div>
+                </div>
+            </div>
+            
+            <!-- XP History -->
+            <h3 class="text-lg font-semibold mt-6 mb-4">Recent XP Gains</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <span class="text-sm font-medium">Session Completed</span>
+                        <div class="text-xs text-gray-400">Push Day • Dec 29</div>
+                    </div>
+                    <div class="text-green-400 font-semibold">+20 XP</div>
+                </div>
+                
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <span class="text-sm font-medium">Personal Record</span>
+                        <div class="text-xs text-gray-400">Bench Press • Dec 29</div>
+                    </div>
+                    <div class="text-green-400 font-semibold">+150 XP</div>
+                </div>
+                
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <span class="text-sm font-medium">Weekly Streak</span>
+                        <div class="text-xs text-gray-400">3 days consistent</div>
+                    </div>
+                    <div class="text-green-400 font-semibold">+50 XP</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <h1 class="text-2xl font-bold mb-6">Settings</h1>
+            
+            <!-- Data & Backup -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">Data & Backup</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Export Data</div>
+                            <div class="text-sm text-gray-400">Send backup via email</div>
+                        </div>
+                        <button class="btn-primary px-4 py-2 text-sm" onclick="exportData()">Export</button>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Import Data</div>
+                            <div class="text-sm text-gray-400">Restore from backup file</div>
+                        </div>
+                        <button class="bg-gray-700 px-4 py-2 rounded-lg text-sm" onclick="importData()">Import</button>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Storage Used</div>
+                            <div class="text-sm text-gray-400">2.3 MB of local storage</div>
+                        </div>
+                        <div class="text-sm text-gray-400">✓</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appearance -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">Appearance</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Theme</div>
+                            <div class="text-sm text-gray-400">Dark mode always on</div>
+                        </div>
+                        <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                            <div class="w-5 h-5 bg-blue-500 rounded-full absolute top-0.5 left-0.5"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Animations</div>
+                            <div class="text-sm text-gray-400">Reduce motion (accessibility)</div>
+                        </div>
+                        <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                            <div class="w-5 h-5 bg-gray-400 rounded-full absolute top-0.5 right-0.5"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Privacy -->
+            <div class="card p-4 mb-6">
+                <h3 class="font-semibold mb-4">Privacy</h3>
+                <div class="space-y-3">
+                    <div class="bg-green-900 bg-opacity-30 p-3 rounded-lg">
+                        <div class="flex items-center">
+                            <span class="text-green-400 mr-2">🔒</span>
+                            <div>
+                                <p class="text-sm font-medium">Your data stays on your device</p>
+                                <p class="text-xs text-gray-300">No accounts, no tracking, no subscriptions</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-medium">Social Sharing</div>
+                            <div class="text-sm text-gray-400">Share achievements (optional)</div>
+                        </div>
+                        <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                            <div class="w-5 h-5 bg-gray-400 rounded-full absolute top-0.5 right-0.5"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- About -->
+            <div class="card p-4">
+                <h3 class="font-semibold mb-4">About</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Version</span>
+                        <span class="text-sm text-gray-400">1.0.0</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Price</span>
+                        <span class="text-sm text-gray-400">€3.99 (One-time)</span>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <p class="text-xs text-gray-400 text-center">
+                            Built with ❤️ for the iron community.<br>
+                            No subscriptions. No data collection. Just gains.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="flex">
+            <a href="#" class="nav-item active" data-tab="home">
+                <div class="nav-icon">🏠</div>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="programs">
+                <div class="nav-icon">📋</div>
+                <span>Programs</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="books">
+                <div class="nav-icon">📚</div>
+                <span>Books</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="motivation">
+                <div class="nav-icon">📊</div>
+                <span>Insights</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="gamification">
+                <div class="nav-icon">🏆</div>
+                <span>Journey</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="settings">
+                <div class="nav-icon">⚙️</div>
+                <span>Settings</span>
+            </a>
+        </div>
+    </nav>
+
+    <script src="main.js"></script>
+</body>
+</html>
